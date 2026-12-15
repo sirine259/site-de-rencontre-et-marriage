@@ -1,0 +1,45 @@
+<div class="navbar bg-base-100 border-b border-base-300 min-h-0 h-14 lg:h-16">
+  <div class="flex-1 flex items-center gap-2">
+    <label *ngIf="isLoggedIn" for="mobile-drawer" class="btn btn-ghost btn-sm lg:hidden drawer-button">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/>
+      </svg>
+    </label>
+    <a class="text-lg lg:text-xl font-bold text-primary tracking-tight" routerLink="/">RencontresCouples</a>
+    <div *ngIf="isLoggedIn" class="hidden lg:flex items-center gap-1 ml-4">
+      <a *ngFor="let item of navItems" [routerLink]="item.route"
+         class="btn btn-ghost btn-sm rounded-btn text-base-content/70 hover:text-base-content relative"
+         [class]="item.route === '/chat' ? 'btn btn-ghost btn-sm rounded-btn text-base-content/70 hover:text-base-content relative' : ''"
+         (click)="item.route === '/chat' ? onChatClick() : null">
+        {{ item.label }}
+        <span *ngIf="item.route === '/chat' && unreadNotifications > 0" class="badge badge-xs badge-primary absolute -top-1 -right-1">{{ unreadNotifications }}</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="flex-none flex items-center gap-1" *ngIf="isLoggedIn">
+    <a routerLink="/subscription" class="btn btn-ghost btn-xs lg:btn-sm">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/>
+        <path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"/>
+      </svg>
+    </a>
+    <a routerLink="/admin" *ngIf="isAdmin" class="btn btn-ghost btn-xs lg:btn-sm">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+      </svg>
+      <span class="hidden sm:inline">Admin</span>
+    </a>
+    <div class="w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center ml-1">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 lg:h-5 lg:w-5" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<input type="checkbox" id="mobile-drawer" [checked]="drawerOpen" (change)="toggleDrawer($event)" style="display:none !important">
+<div class="drawer-side lg:hidden" *ngIf="isLoggedIn">
+  <label for="mobile-drawer" class="drawer-overlay" (click)="closeDrawer()"></label>
+  <app-sidebar></app-sidebar>
+</div>

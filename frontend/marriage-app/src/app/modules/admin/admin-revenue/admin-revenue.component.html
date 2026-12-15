@@ -1,0 +1,70 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">Revenus</h1>
+    <p class="text-slate-500 text-sm mt-1">Analyse des revenus et abonnements</p>
+  </div>
+
+  <div *ngIf="loading" class="flex justify-center py-12">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+  </div>
+
+  <div *ngIf="!loading && stats" class="space-y-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-5 text-white">
+        <p class="text-green-100 text-sm">Revenu total</p>
+        <p class="text-3xl font-bold mt-1">{{ stats.totalRevenue || 0 }} €</p>
+      </div>
+      <div class="bg-gradient-to-br from-primary to-red-700 rounded-xl p-5 text-white">
+        <p class="text-red-100 text-sm">Abonnés actifs</p>
+        <p class="text-3xl font-bold mt-1">{{ stats.activeSubscriptions || 0 }}</p>
+      </div>
+      <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-5 text-white">
+        <p class="text-blue-100 text-sm">Revenu moyen/abonné</p>
+        <p class="text-3xl font-bold mt-1">{{ stats.activeSubscriptions ? ((stats.totalRevenue / stats.activeSubscriptions) | number:'1.0-2') : 0 }} €</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-6">
+      <h3 class="font-semibold text-slate-800 mb-4">Répartition des abonnements</h3>
+      <div class="space-y-4">
+        <div *ngFor="let tier of ['FREE', 'BASIC', 'PREMIUM', 'VIP']" class="flex items-center gap-4">
+          <span class="text-sm font-medium w-20 text-slate-600">{{ tier }}</span>
+          <div class="flex-1 bg-slate-100 rounded-full h-6 overflow-hidden">
+            <div class="h-full rounded-full flex items-center px-3 text-white text-xs font-bold transition-all duration-700"
+                 [style.width.%]="stats.totalUsers ? Math.max((stats.usersBySubscriptionTier[tier] || 0) / stats.totalUsers * 100, 5) : 0"
+                 [class.bg-slate-400]="tier === 'FREE'"
+                 [class.bg-blue-500]="tier === 'BASIC'"
+                 [class.bg-amber-500]="tier === 'PREMIUM'"
+                 [class.bg-purple-600]="tier === 'VIP'">
+              {{ stats.usersBySubscriptionTier[tier] || 0 }}
+            </div>
+          </div>
+          <span class="text-sm text-slate-500 w-16 text-right">
+            {{ stats.totalUsers ? ((stats.usersBySubscriptionTier[tier] || 0) / stats.totalUsers * 100 | number:'1.0-0') : 0 }}%
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-6">
+      <h3 class="font-semibold text-slate-800 mb-4">Estimation des revenus mensuels</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="text-center p-4 bg-blue-50 rounded-lg">
+          <p class="text-sm text-blue-600 font-medium">Basic</p>
+          <p class="text-2xl font-bold text-slate-800">{{ (stats.usersBySubscriptionTier['BASIC'] || 0) * 9.99 | number:'1.0-2' }} €</p>
+          <p class="text-xs text-slate-400">{{ stats.usersBySubscriptionTier['BASIC'] || 0 }} abonnés x 9,99€</p>
+        </div>
+        <div class="text-center p-4 bg-amber-50 rounded-lg">
+          <p class="text-sm text-amber-600 font-medium">Premium</p>
+          <p class="text-2xl font-bold text-slate-800">{{ (stats.usersBySubscriptionTier['PREMIUM'] || 0) * 19.99 | number:'1.0-2' }} €</p>
+          <p class="text-xs text-slate-400">{{ stats.usersBySubscriptionTier['PREMIUM'] || 0 }} abonnés x 19,99€</p>
+        </div>
+        <div class="text-center p-4 bg-purple-50 rounded-lg">
+          <p class="text-sm text-purple-600 font-medium">VIP</p>
+          <p class="text-2xl font-bold text-slate-800">{{ (stats.usersBySubscriptionTier['VIP'] || 0) * 89.99 | number:'1.0-2' }} €</p>
+          <p class="text-xs text-slate-400">{{ stats.usersBySubscriptionTier['VIP'] || 0 }} abonnés x 89,99€</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

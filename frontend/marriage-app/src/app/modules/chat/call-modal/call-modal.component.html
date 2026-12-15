@@ -1,0 +1,61 @@
+<div *ngIf="visible" class="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center">
+  <div class="bg-gray-900 rounded-3xl shadow-2xl w-full max-w-4xl mx-4 overflow-hidden border border-gray-700">
+    <div class="relative bg-gray-800 h-[60vh] min-h-[400px] flex items-center justify-center">
+      <video *ngIf="remoteStream" [srcObject]="remoteStream" autoplay playsinline class="absolute inset-0 w-full h-full object-cover"></video>
+      <div *ngIf="!remoteStream" class="text-center">
+        <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-red-500 to-amber-500 flex items-center justify-center text-white text-3xl font-bold shadow-lg mb-4">
+          {{ (state.peerName || '?').charAt(0).toUpperCase() }}
+        </div>
+        <p class="text-white text-xl font-semibold">{{ state.peerName }}</p>
+        <p class="text-gray-400 text-sm mt-1">{{ statusText }}</p>
+      </div>
+      <div class="absolute bottom-4 right-4 w-48 h-36 rounded-2xl overflow-hidden shadow-2xl border-2 border-gray-600 bg-gray-800">
+        <video *ngIf="localStream" [srcObject]="localStream" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <div *ngIf="!localStream" class="w-full h-full flex items-center justify-center text-gray-500 text-sm">
+          Caméra désactivée
+        </div>
+      </div>
+      <div *ngIf="state.status === 'ringing'" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+        <div class="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center animate-ping">
+          <svg class="w-8 h-8 text-green-400" viewBox="0 0 24 24" fill="currentColor"><path d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9.75a2.25 2.25 0 002.25-2.25V7.5a2.25 2.25 0 00-2.25-2.25H4.5A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="bg-gray-900 px-6 py-5 flex items-center justify-center gap-4">
+      <div *ngIf="state.status === 'ringing'" class="flex items-center gap-4">
+        <button class="w-14 h-14 rounded-full bg-green-500 hover:bg-green-600 flex items-center justify-center text-white shadow-lg transition-all hover:scale-110" (click)="answer(true)" title="Répondre vidéo">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9.75a2.25 2.25 0 002.25-2.25V7.5a2.25 2.25 0 00-2.25-2.25H4.5A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/></svg>
+        </button>
+        <button class="w-14 h-14 rounded-full bg-green-600 hover:bg-green-700 flex items-center justify-center text-white shadow-lg transition-all hover:scale-110" (click)="answer(false)" title="Répondre audio">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+        </button>
+        <button class="w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center text-white shadow-lg transition-all hover:scale-110" (click)="reject()" title="Refuser">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div *ngIf="state.status === 'calling'" class="flex items-center gap-4">
+        <button class="w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center text-white shadow-lg transition-all hover:scale-110" (click)="reject()" title="Annuler">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M3.53 2.47a.75.75 0 00-1.06 1.06l18 18a.75.75 0 101.06-1.06l-18-18zM22.676 12.553a11.249 11.249 0 01-2.631 4.31l-3.099-3.099a5.25 5.25 0 00-6.92-6.92L7.759 4.08a11.25 11.25 0 0114.917 8.474zM6.75 7.066l-3.264-3.264a11.193 11.193 0 00-1.374 3.21 11.273 11.273 0 002.497 10.943 11.25 11.25 0 0015.914 0l-3.125-3.125a5.25 5.25 0 01-10.648-8.764z"/></svg>
+        </button>
+      </div>
+      <div *ngIf="state.status === 'busy'" class="flex items-center gap-4">
+        <button class="w-14 h-14 rounded-full bg-gray-500 hover:bg-gray-600 flex items-center justify-center text-white shadow-lg transition-all" (click)="reject()" title="Fermer">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div *ngIf="state.status === 'connected'" class="flex items-center gap-4">
+        <button class="w-14 h-14 rounded-full bg-gray-600 hover:bg-gray-500 flex items-center justify-center text-white shadow-lg transition-all hover:scale-110" (click)="toggleMic()" [title]="micEnabled ? 'Couper micro' : 'Activer micro'">
+          <svg *ngIf="micEnabled" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M8.25 4.5a3.75 3.75 0 117.5 0v8.25a3.75 3.75 0 11-7.5 0V4.5z"/><path d="M6 10.5a.75.75 0 01.75.75v1.5a5.25 5.25 0 1010.5 0v-1.5a.75.75 0 011.5 0v1.5a6.751 6.751 0 01-6 6.709v2.291h3a.75.75 0 010 1.5h-8.5a.75.75 0 010-1.5h3v-2.291a6.751 6.751 0 01-6-6.709v-1.5A.75.75 0 016 10.5z"/></svg>
+          <svg *ngIf="!micEnabled" class="w-6 h-6 text-red-400" viewBox="0 0 24 24" fill="currentColor"><path d="M13 9.54V3.5a1 1 0 00-2 0v6.04l2 2zM17.7 13.3A6.47 6.47 0 0018 11.5v-1a.75.75 0 011.5 0v1a7.97 7.97 0 01-.82 3.45l-1.02-1.02a5.84 5.84 0 00.02-.63zM5.47 3.47a.75.75 0 00-1.06 1.06L8 8.06V11.5a4 4 0 005.66 3.67l1.15 1.15A5.5 5.5 0 016.5 11.5v-1A.75.75 0 015 10.5v1a6.5 6.5 0 005.5 6.4v2.6H8a.75.75 0 000 1.5h8a.75.75 0 000-1.5h-3v-2.6a6.47 6.47 0 002.25-.86l4.28 4.28a.75.75 0 001.06-1.06L5.47 3.47z"/></svg>
+        </button>
+        <button class="w-14 h-14 rounded-full bg-gray-600 hover:bg-gray-500 flex items-center justify-center text-white shadow-lg transition-all hover:scale-110" (click)="toggleCamera()" [title]="cameraEnabled ? 'Éteindre caméra' : 'Allumer caméra'">
+          <svg *ngIf="cameraEnabled" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9a3.75 3.75 0 100 7.5A3.75 3.75 0 0012 9z"/><path d="M18.75 5.25h-15A2.25 2.25 0 001.5 7.5v9a2.25 2.25 0 002.25 2.25h15a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25zm0 11.25h-15v-9h15v9z"/></svg>
+          <svg *ngIf="!cameraEnabled" class="w-6 h-6 text-red-400" viewBox="0 0 24 24" fill="currentColor"><path d="M3.53 2.47a.75.75 0 00-1.06 1.06l18 18a.75.75 0 101.06-1.06l-18-18zM6.18 7.24l2.33 2.33a3.75 3.75 0 005.17 5.17l2.33 2.33A6 6 0 016.18 7.24z"/><path d="M18.75 5.25h-4.07a1.5 1.5 0 01-1.06-.44l-1.19-1.19A1.5 1.5 0 0011.38 3h-2.76c-.4 0-.78.16-1.06.44L6.38 4.63l1.5 1.5h10.87v9.75l1.5 1.5a2.25 2.25 0 00.75-1.69V7.5a2.25 2.25 0 00-2.25-2.25z"/></svg>
+        </button>
+        <button class="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center text-white shadow-lg transition-all hover:scale-110" (click)="end()" title="Raccrocher">
+          <svg class="w-7 h-7 rotate-135" viewBox="0 0 24 24" fill="currentColor"><path d="M3.53 2.47a.75.75 0 00-1.06 1.06l18 18a.75.75 0 101.06-1.06l-18-18zM22.676 12.553a11.249 11.249 0 01-2.631 4.31l-3.099-3.099a5.25 5.25 0 00-6.92-6.92L7.759 4.08a11.25 11.25 0 0114.917 8.474zM6.75 7.066l-3.264-3.264a11.193 11.193 0 00-1.374 3.21 11.273 11.273 0 002.497 10.943 11.25 11.25 0 0015.914 0l-3.125-3.125a5.25 5.25 0 01-10.648-8.764z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+<div data-theme="rencontrescouples" class="flex flex-col min-h-screen bg-base-100">
+  <app-navbar></app-navbar>
+  <div class="flex flex-1">
+    <app-sidebar *ngIf="isLoggedIn" class="hidden lg:flex shrink-0"></app-sidebar>
+    <main class="flex-1 min-w-0">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+  <app-footer *ngIf="!isLoggedIn"></app-footer>
+  <app-call-modal></app-call-modal>
+  <app-back-to-top></app-back-to-top>
+</div>

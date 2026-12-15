@@ -1,0 +1,40 @@
+graph TD
+    A[Visiteur] --> B{Inscription}
+    B --> C[Choisir statut matrimonial]
+    C --> C1[Célibataire jamais marié]
+    C --> C2[Divorcé]
+    C --> C3[Veuf/Veuve]
+    C --> C4[Séparé]
+    C --> C5[Mariage annulé]
+    
+    B --> D[Compléter profil]
+    D --> E[Abonnement Gratuit]
+    
+    E --> F{Décider abonnement}
+    F --> G[Bronze 9.99€]
+    F --> H[Argent 19.99€]
+    F --> I[Or 39.99€]
+    F --> J[VIP 89.99€]
+    
+    G --> K[Recherche de profils]
+    H --> K
+    I --> K
+    J --> K
+    
+    K --> L[Algorithme IA calcule compatibilité]
+    L --> M[Afficher suggestions]
+    
+    M --> N[Like / Super Like]
+    N --> O{Match mutuel?}
+    O -->|Oui| P[Match!]
+    O -->|Non| Q[En attente]
+    
+    P --> R[Messagerie instantanée]
+    R --> S[Chat WebSocket]
+    S --> T[Rencontre / Mariage]
+    
+    Q --> K
+    
+    style A fill:#f9f,stroke:#333
+    style T fill:#9f9,stroke:#333
+    style L fill:#ff9,stroke:#333

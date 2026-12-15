@@ -1,0 +1,119 @@
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">Gestion des utilisateurs</h1>
+      <p class="text-slate-500 text-sm mt-1">{{ filteredUsers.length }} utilisateur(s)</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-4">
+    <div class="flex flex-col sm:flex-row gap-3">
+      <input type="text" placeholder="Rechercher par nom ou email..."
+             [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()"
+             class="input input-bordered input-sm flex-1">
+      <select [(ngModel)]="filterTier" (ngModelChange)="applyFilters()" class="select select-bordered select-sm">
+        <option value="ALL">Tous les abonnements</option>
+        <option value="FREE">Free</option>
+        <option value="BASIC">Basic</option>
+        <option value="PREMIUM">Premium</option>
+        <option value="VIP">VIP</option>
+      </select>
+      <select [(ngModel)]="filterRole" (ngModelChange)="applyFilters()" class="select select-bordered select-sm">
+        <option value="ALL">Tous les rôles</option>
+        <option value="USER">User</option>
+        <option value="ADMIN">Admin</option>
+        <option value="MODERATOR">Moderator</option>
+      </select>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="flex justify-center py-12">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+  </div>
+
+  <div *ngIf="!loading" class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr class="bg-slate-50">
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Genre</th>
+            <th>Rôle</th>
+            <th>Abonnement</th>
+            <th>Statut</th>
+            <th>Inscrit le</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of filteredUsers" class="hover">
+            <td class="text-sm">{{ user.id }}</td>
+            <td>
+              <div class="flex items-center gap-2">
+                <div class="avatar placeholder">
+                  <div class="bg-primary/10 text-primary rounded-full w-8 h-8">
+                    <span class="text-xs">{{ user.fullName.charAt(0) || '?' }}</span>
+                  </div>
+                </div>
+                <span class="font-medium text-sm">{{ user.fullName }}</span>
+              </div>
+            </td>
+            <td class="text-sm">{{ user.email }}</td>
+            <td><span class="text-sm">{{ user.gender === 'MALE' ? 'Homme' : user.gender === 'FEMALE' ? 'Femme' : user.gender }}</span></td>
+            <td>
+              <select [ngModel]="user.role" (ngModelChange)="changeRole(user.id, $event)"
+                      class="select select-bordered select-xs">
+                <option value="USER">User</option>
+                <option value="ADMIN">Admin</option>
+                <option value="MODERATOR">Modérateur</option>
+              </select>
+            </td>
+            <td><span class="badge badge-sm" [ngClass]="tierBadgeClass[user.subscriptionTier] || 'badge-ghost'">{{ user.subscriptionTier }}</span></td>
+            <td>
+              <span class="badge badge-sm" [class.badge-success]="user.enabled" [class.badge-error]="!user.enabled">
+                {{ user.enabled ? 'Actif' : 'Bloqué' }}
+              </span>
+            </td>
+            <td class="text-sm text-slate-500">{{ user.createdAt | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <div class="flex gap-1">
+                <button class="btn btn-xs btn-ghost" (click)="viewUser(user)" title="Voir détails">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+                <button class="btn btn-xs" [class.btn-error]="user.enabled" [class.btn-success]="!user.enabled"
+                        (click)="toggleUserStatus(user.id)" title="Bloquer/Débloquer">
+                  {{ user.enabled ? 'Bloquer' : 'Débloquer' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p *ngIf="filteredUsers.length === 0" class="text-center py-8 text-slate-400">Aucun utilisateur trouvé</p>
+  </div>
+
+  <div *ngIf="selectedUser" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50" (click)="closeDetail()"></div>
+    <div class="relative bg-white rounded-xl shadow-2xl max-w-md w-full p-6">
+      <button (click)="closeDetail()" class="absolute top-4 right-4 btn btn-ghost btn-xs">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <h3 class="text-lg font-bold mb-4">Détails utilisateur</h3>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between"><span class="text-slate-500">Nom</span><span class="font-medium">{{ selectedUser.fullName }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Email</span><span class="font-medium">{{ selectedUser.email }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Téléphone</span><span class="font-medium">{{ selectedUser.phone || 'Non renseigné' }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Genre</span><span class="font-medium">{{ selectedUser.gender }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Pays</span><span class="font-medium">{{ selectedUser.countryCode || 'Non renseigné' }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Rôle</span><span class="badge badge-sm">{{ selectedUser.role }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Abonnement</span><span class="badge badge-sm" [ngClass]="tierBadgeClass[selectedUser.subscriptionTier]">{{ selectedUser.subscriptionTier }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Email vérifié</span><span>{{ selectedUser.emailVerified ? 'Oui' : 'Non' }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Statut</span><span class="font-medium" [class.text-green-600]="selectedUser.enabled" [class.text-red-600]="!selectedUser.enabled">{{ selectedUser.enabled ? 'Actif' : 'Bloqué' }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Inscrit le</span><span class="font-medium">{{ selectedUser.createdAt | date:'dd/MM/yyyy HH:mm' }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>

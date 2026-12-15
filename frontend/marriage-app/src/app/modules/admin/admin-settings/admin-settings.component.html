@@ -1,0 +1,134 @@
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">Paramètres du site</h1>
+      <p class="text-slate-500 text-sm mt-1">Configurez l'apparence et le comportement du site</p>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn btn-ghost btn-sm" (click)="reset()">Réinitialiser</button>
+      <button class="btn btn-primary btn-sm" (click)="save()" [disabled]="saving">
+        <span *ngIf="saving" class="loading loading-spinner loading-xs"></span>
+        {{ saving ? 'Sauvegarde...' : 'Sauvegarder' }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="saveMessage" class="alert alert-success">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+    {{ saveMessage }}
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl border border-slate-200 p-6">
+      <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+        Général
+      </h3>
+      <div class="space-y-4">
+        <div class="form-control">
+          <label class="label"><span class="label-text">Nom du site</span></label>
+          <input type="text" [(ngModel)]="settings.siteName" class="input input-bordered input-sm">
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">Description</span></label>
+          <textarea [(ngModel)]="settings.siteDescription" class="textarea textarea-bordered textarea-sm" rows="2"></textarea>
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">Email de contact</span></label>
+          <input type="email" [(ngModel)]="settings.contactEmail" class="input input-bordered input-sm">
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">Email support</span></label>
+          <input type="email" [(ngModel)]="settings.supportEmail" class="input input-bordered input-sm">
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">Langue par défaut</span></label>
+          <select [(ngModel)]="settings.defaultLanguage" class="select select-bordered select-sm">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-6">
+      <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        Sécurité & Accès
+      </h3>
+      <div class="space-y-4">
+        <label class="flex items-center justify-between p-3 bg-slate-50 rounded-lg cursor-pointer">
+          <span class="text-sm font-medium">Mode maintenance</span>
+          <input type="checkbox" [(ngModel)]="settings.maintenanceMode" class="toggle toggle-primary toggle-sm">
+        </label>
+        <label class="flex items-center justify-between p-3 bg-slate-50 rounded-lg cursor-pointer">
+          <span class="text-sm font-medium">Inscriptions activées</span>
+          <input type="checkbox" [(ngModel)]="settings.registrationEnabled" class="toggle toggle-primary toggle-sm">
+        </label>
+        <label class="flex items-center justify-between p-3 bg-slate-50 rounded-lg cursor-pointer">
+          <span class="text-sm font-medium">Vérification email requise</span>
+          <input type="checkbox" [(ngModel)]="settings.emailVerificationRequired" class="toggle toggle-primary toggle-sm">
+        </label>
+        <div class="form-control">
+          <label class="label"><span class="label-text">Max photos par utilisateur</span></label>
+          <input type="number" [(ngModel)]="settings.maxPhotosPerUser" class="input input-bordered input-sm" min="1" max="20">
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">Longueur max bio</span></label>
+          <input type="number" [(ngModel)]="settings.maxBioLength" class="input input-bordered input-sm" min="50" max="2000">
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-6">
+      <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Page d'accueil
+      </h3>
+      <div class="space-y-4">
+        <div class="form-control">
+          <label class="label"><span class="label-text">Titre principal</span></label>
+          <input type="text" [(ngModel)]="settings.homepageTitle" class="input input-bordered input-sm">
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">Sous-titre</span></label>
+          <textarea [(ngModel)]="settings.homepageSubtitle" class="textarea textarea-bordered textarea-sm" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-6">
+      <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+        Liens sociaux & Légaux
+      </h3>
+      <div class="space-y-4">
+        <div class="form-control">
+          <label class="label"><span class="label-text">Facebook URL</span></label>
+          <input type="url" [(ngModel)]="settings.socialLinks.facebook" class="input input-bordered input-sm" placeholder="https://facebook.com/...">
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">Instagram URL</span></label>
+          <input type="url" [(ngModel)]="settings.socialLinks.instagram" class="input input-bordered input-sm" placeholder="https://instagram.com/...">
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">Twitter URL</span></label>
+          <input type="url" [(ngModel)]="settings.socialLinks.twitter" class="input input-bordered input-sm" placeholder="https://twitter.com/...">
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">TikTok URL</span></label>
+          <input type="url" [(ngModel)]="settings.socialLinks.tiktok" class="input input-bordered input-sm" placeholder="https://tiktok.com/...">
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">URL Conditions d'utilisation</span></label>
+          <input type="url" [(ngModel)]="settings.termsUrl" class="input input-bordered input-sm">
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">URL Politique de confidentialité</span></label>
+          <input type="url" [(ngModel)]="settings.privacyUrl" class="input input-bordered input-sm">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

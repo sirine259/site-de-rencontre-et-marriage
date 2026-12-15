@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: marriage-backend
+  profiles:
+    default: dev
+
+server:
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 10
+    max-connections: 10000
+    accept-count: 100
+    connection-timeout: 30000
+
+jwt:
+  secret: dGhpc0lzQVZlcnlTZWNyZXRLZXlGb3JNYXJyaWFnZU1hdGNoQXBwMjAyNAo=
+  expiration: 3600000
+  refresh-expiration: 604800000
+
+stripe:
+  secret-key: sk_test_placeholder
+  webhook-secret: whsec_placeholder
+  currency: eur
+  price:
+    basic: price_basic
+    premium: price_premium
+    vip: price_vip
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

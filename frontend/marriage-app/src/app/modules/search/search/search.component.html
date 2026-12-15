@@ -1,0 +1,79 @@
+<div class="p-4 lg:p-8 max-w-7xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold">Rechercher des profils</h1>
+    <p class="text-base-content/60">Trouvez des personnes qui vous correspondent</p>
+  </div>
+
+  <div class="grid lg:grid-cols-[1fr_1.2fr] gap-6">
+    <div class="bg-base-100 border border-base-200 rounded-xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Filtres</h3>
+        <button class="btn btn-sm btn-ghost rounded-full" (click)="showFilters = !showFilters">
+          {{ showFilters ? 'Masquer' : 'Afficher' }}
+        </button>
+      </div>
+
+      <div class="space-y-3" *ngIf="showFilters">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="form-control"><label class="label py-1"><span class="label-text text-xs">Âge min</span></label><input type="number" class="input input-bordered input-sm" [(ngModel)]="criteria.minAge" placeholder="18"></div>
+          <div class="form-control"><label class="label py-1"><span class="label-text text-xs">Âge max</span></label><input type="number" class="input input-bordered input-sm" [(ngModel)]="criteria.maxAge" placeholder="99"></div>
+          <div class="form-control"><label class="label py-1"><span class="label-text text-xs">Genre</span></label><select class="select select-bordered select-sm" [(ngModel)]="criteria.gender"><option value="">Tous</option><option value="MALE">Homme</option><option value="FEMALE">Femme</option><option value="OTHER">Autre</option></select></div>
+          <div class="form-control"><label class="label py-1"><span class="label-text text-xs">Pays</span></label><input class="input input-bordered input-sm" [(ngModel)]="criteria.country" placeholder="France"></div>
+          <div class="form-control"><label class="label py-1"><span class="label-text text-xs">Ville</span></label><input class="input input-bordered input-sm" [(ngModel)]="criteria.city" placeholder="Paris"></div>
+          <div class="form-control"><label class="label py-1"><span class="label-text text-xs">Religion</span></label><input class="input input-bordered input-sm" [(ngModel)]="criteria.religion"></div>
+        </div>
+
+        <div>
+          <p class="text-xs font-semibold mb-2">Statut matrimonial</p>
+          <div class="flex flex-wrap gap-2">
+            <label *ngFor="let s of maritalStatuses" class="label cursor-pointer gap-1 py-0">
+              <input type="checkbox" [value]="s.value" (change)="updateMaritalStatus(s.value, $event)" class="checkbox checkbox-xs">
+              <span class="label-text text-xs">{{ s.label }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+          <button class="btn btn-primary btn-sm rounded-lg" (click)="applyFilters()">Rechercher</button>
+          <button class="btn btn-ghost btn-sm rounded-lg" (click)="resetFilters()">Réinitialiser</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-bold">Résultats</h3>
+          <p class="text-xs text-base-content/50">{{ totalElements }} profils trouvés</p>
+        </div>
+        <div>
+          <select class="select select-bordered select-xs" [(ngModel)]="criteria.sortBy">
+            <option value="">Trier par</option>
+            <option *ngFor="let s of sortOptions" [value]="s.value">{{ s.label }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="flex justify-center py-12">
+        <span class="loading loading-spinner loading-lg text-primary"></span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="!loading && results.length > 0">
+        <app-profile-card *ngFor="let profile of results" [profile]="profile" [showActions]="true" (messageUser)="messageUser($event)" (subscribeUser)="subscribeUser($event)"></app-profile-card>
+      </div>
+
+      <div *ngIf="!loading && results.length === 0" class="bg-base-100 border border-base-200 rounded-xl p-8 text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-base-content/20 mb-3" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+        </svg>
+        <p class="text-base-content/50 text-sm">Aucun résultat trouvé. Modifiez vos critères.</p>
+      </div>
+
+      <div *ngIf="totalPages > 1" class="flex justify-center gap-2 mt-6">
+        <button class="btn btn-sm btn-ghost rounded-lg" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 0">Précédent</button>
+        <button class="btn btn-sm rounded-lg" [class.btn-primary]="currentPage === p" *ngFor="let p of getPageRange()" (click)="goToPage(p)">{{ p + 1 }}</button>
+        <button class="btn btn-sm btn-ghost rounded-lg" (click)="goToPage(currentPage + 1)" [disabled]="currentPage >= totalPages - 1">Suivant</button>
+      </div>
+    </div>
+  </div>
+</div>

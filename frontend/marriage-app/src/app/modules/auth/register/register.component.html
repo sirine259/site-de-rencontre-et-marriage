@@ -1,0 +1,126 @@
+﻿<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 via-white to-amber-50 px-4 py-8">
+  <div class="card w-full max-w-2xl bg-base-100 shadow-xl">
+    <div class="card-body p-8">
+      <div class="text-center mb-6">
+        <h2 class="text-3xl font-bold text-primary">Chatbox Internationale</h2>
+        <p class="text-base-content/60 mt-1">Inscription - Accès complet après abonnement</p>
+      </div>
+
+      <ul class="steps steps-2 w-full mb-6">
+        <li class="step" [class.step-primary]="step >= 1">Compte</li>
+        <li class="step" [class.step-primary]="step >= 2">Paiement</li>
+      </ul>
+
+      <div *ngIf="error" role="alert" class="alert alert-error mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" viewBox="0 0 24 24" fill="none"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>{{ error }}</span>
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+        <div *ngIf="step === 1">
+          <h3 class="font-bold text-lg mb-4">Informations du compte</h3>
+          <div class="form-control">
+            <label class="label"><span class="label-text">Email</span></label>
+            <input type="email" formControlName="email" class="input input-bordered" placeholder="votre@email.com">
+          </div>
+          <div class="form-control mt-3">
+            <label class="label"><span class="label-text">Mot de passe</span></label>
+            <input type="password" formControlName="password" class="input input-bordered" placeholder="Min 6 car.">
+          </div>
+          <div class="form-control mt-3">
+            <label class="label"><span class="label-text">Nom complet</span></label>
+            <input type="text" formControlName="fullName" class="input input-bordered" placeholder="Votre nom">
+          </div>
+          <div class="form-control mt-3">
+            <label class="label"><span class="label-text">Pays</span></label>
+            <select formControlName="country" class="select select-bordered" (change)="onCountryChange()">
+              <option value="">Sélectionnez votre pays</option>
+              <option *ngFor="let c of countries" [value]="c.code">{{ c.flag }} {{ c.name }} - {{ c.phoneCode }}</option>
+            </select>
+          </div>
+
+          <div class="form-control mt-3">
+            <label class="label"><span class="label-text">Numéro de téléphone</span></label>
+            <div class="join w-full">
+              <input type="text" formControlName="phoneCode" class="input input-bordered join-item w-24 text-center font-mono" placeholder="+33" readonly>
+              <input type="tel" formControlName="phone" class="input input-bordered join-item flex-1" placeholder="6 12 34 56 78">
+            </div>
+          </div>
+          <div class="flex justify-end mt-6">
+            <button type="button" class="btn btn-primary" (click)="nextStep()">Suivant</button>
+          </div>
+        </div>
+
+        <div *ngIf="step === 2">
+          <h3 class="font-bold text-lg mb-4">Informations de paiement</h3>
+
+          <div class="alert alert-info mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span>Abonnement obligatoire pour accéder au chat. Toutes les cartes acceptées.</span>
+          </div>
+
+          <div class="form-control">
+            <label class="label"><span class="label-text">Titulaire de la carte</span></label>
+            <input type="text" formControlName="cardName" class="input input-bordered" placeholder="JEAN DUPONT">
+          </div>
+
+          <div class="form-control mt-3">
+            <label class="label"><span class="label-text">Numéro de carte bancaire</span></label>
+            <div class="join w-full">
+              <input type="text" formControlName="cardNumber" class="input input-bordered join-item flex-1 font-mono tracking-wider" placeholder="1234 5678 9012 3456" (input)="onCardInput()" maxlength="23">
+              <span class="join-item flex items-center px-4 bg-primary text-primary-content text-sm font-bold" *ngIf="cardType && cardType !== 'Inconnu'">{{ cardType }}</span>
+              <span class="join-item flex items-center px-4 bg-base-200 text-sm" *ngIf="cardType === 'Inconnu'">Carte non reconnue</span>
+            </div>
+          </div>
+
+          <div class="mt-4 p-3 bg-base-200 rounded-box">
+            <p class="text-xs font-semibold text-base-content/60 mb-2 uppercase tracking-wider">Types de cartes acceptés</p>
+            <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+              <div *ngFor="let ct of cardTypes"
+                   class="flex items-center gap-1.5 px-2 py-1.5 rounded text-xs font-medium transition-all"
+                   [ngClass]="{'bg-success bg-opacity-20 text-success ring-1 ring-success': cardType === ct.name, 'bg-base-100 text-base-content text-opacity-60': cardType !== ct.name}">
+                <svg *ngIf="cardType === ct.name" class="w-3 h-3 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <svg *ngIf="cardType !== ct.name" class="w-3 h-3 shrink-0 opacity-30" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/></svg>
+                {{ ct.name }}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div class="form-control">
+              <label class="label"><span class="label-text">Date d'expiration</span></label>
+              <input type="text" formControlName="cardExpiry" class="input input-bordered" placeholder="MM/AA" maxlength="5">
+            </div>
+            <div class="form-control">
+              <label class="label"><span class="label-text">CVC/CVV</span></label>
+              <input type="text" formControlName="cardCvc" class="input input-bordered" placeholder="123" maxlength="4">
+            </div>
+          </div>
+
+          <div class="form-control mt-4">
+            <label class="label cursor-pointer justify-start gap-3">
+              <input type="checkbox" formControlName="acceptTerms" class="checkbox checkbox-primary">
+              <span class="label-text">J'accepte les conditions d'utilisation</span>
+            </label>
+          </div>
+
+          <div class="flex justify-between mt-6">
+            <button type="button" class="btn btn-ghost" (click)="prevStep()">Retour</button>
+            <button type="submit" class="btn btn-primary" [disabled]="loading">
+              <span *ngIf="loading" class="loading loading-spinner"></span>
+              {{ loading ? 'Inscription...' : 'Créer mon compte' }}
+            </button>
+          </div>
+        </div>
+
+      </form>
+
+      <div class="text-center mt-4">
+        <p class="text-sm text-base-content/60">
+          Déjà un compte ? <a routerLink="/login" class="link link-primary">Connectez-vous</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

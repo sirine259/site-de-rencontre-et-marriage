@@ -1,0 +1,87 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">Gestion des abonnements</h1>
+    <p class="text-slate-500 text-sm mt-1">Modifiez les prix et features de chaque plan</p>
+  </div>
+
+  <div *ngIf="saveMessage" class="alert alert-success">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+    {{ saveMessage }}
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div *ngFor="let plan of plans" class="bg-white rounded-xl border-2 p-6 relative"
+         [class.border-blue-400]="plan.key === 'BASIC'"
+         [class.border-amber-400]="plan.key === 'PREMIUM'"
+         [class.border-purple-400]="plan.key === 'VIP'"
+         [class.border-slate-200]="false">
+      <div *ngIf="plan.popular" class="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+        POPULAIRE
+      </div>
+
+      <div class="text-center mb-4">
+        <span class="text-xs font-bold uppercase tracking-wider"
+              [class.text-blue-600]="plan.key === 'BASIC'"
+              [class.text-amber-600]="plan.key === 'PREMIUM'"
+              [class.text-purple-600]="plan.key === 'VIP'">{{ plan.name }}</span>
+        <div class="text-4xl font-bold text-slate-800 mt-2">{{ plan.price }}€</div>
+        <p class="text-sm text-slate-500 mt-1">/mois</p>
+      </div>
+
+      <ul class="space-y-2 mb-6">
+        <li *ngFor="let feature of plan.features" class="flex items-center gap-2 text-sm text-slate-600">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-green-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          {{ feature }}
+        </li>
+      </ul>
+
+      <div class="flex gap-2">
+        <button class="btn btn-primary btn-sm flex-1" (click)="editPlan(plan)">Modifier</button>
+        <button class="btn btn-ghost btn-sm" [class.text-amber-500]="!plan.popular" (click)="togglePopular(plan)">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" [class.fill-amber-400]="plan.popular" [class.fill-none]="!plan.popular" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="editingPlan" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50" (click)="cancelEdit()"></div>
+    <div class="relative bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 max-h-[80vh] overflow-y-auto">
+      <button (click)="cancelEdit()" class="absolute top-4 right-4 btn btn-ghost btn-xs">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <h3 class="text-lg font-bold mb-4">Modifier le plan {{ editingPlan.name }}</h3>
+
+      <div class="space-y-4">
+        <div class="form-control">
+          <label class="label"><span class="label-text">Nom du plan</span></label>
+          <input type="text" [(ngModel)]="editingPlan.name" class="input input-bordered">
+        </div>
+
+        <div class="form-control">
+          <label class="label"><span class="label-text">Prix (€/mois)</span></label>
+          <input type="number" [(ngModel)]="editingPlan.price" class="input input-bordered" step="0.01" min="0">
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text">Features</span></label>
+          <div class="space-y-2">
+            <div *ngFor="let feature of editingPlan.features; let i = index" class="flex gap-2">
+              <input type="text" [(ngModel)]="editingPlan.features[i]" class="input input-bordered input-sm flex-1">
+              <button class="btn btn-ghost btn-xs text-red-500" (click)="removeFeature(i)">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <button class="btn btn-ghost btn-xs text-primary" (click)="addFeature()">+ Ajouter une feature</button>
+          </div>
+        </div>
+
+        <div class="flex gap-3 mt-6">
+          <button class="btn btn-primary flex-1" (click)="savePlan()">Sauvegarder</button>
+          <button class="btn btn-ghost" (click)="cancelEdit()">Annuler</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

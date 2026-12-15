@@ -1,0 +1,41 @@
+<div class="container mx-auto px-4 py-6">
+  <div class="text-center mb-10">
+    <h1 class="text-4xl font-bold mb-3">Choisissez votre abonnement</h1>
+    <p class="text-base-content/60 text-lg" *ngIf="currentTier === 'FREE'">Vous n'avez pas encore d'abonnement. Choisissez un plan pour accéder à toutes les fonctionnalités.</p>
+    <p class="text-base-content/60 text-lg" *ngIf="currentTier !== 'FREE'">Gérez votre abonnement ou passez à un plan supérieur</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+    <div *ngFor="let plan of plans" class="card bg-base-100 shadow-sm border-2 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 relative overflow-hidden"
+         [class]="plan.borderColor"
+         [class.scale-105]="plan.popular"
+         [class.opacity-70]="isCurrent(plan) && !plan.popular"
+         [class.ring-2]="plan.popular"
+         [class.ring-primary]="plan.popular">
+      <div *ngIf="plan.popular" class="absolute top-3 right-3 badge badge-primary badge-sm">Populaire</div>
+      <div *ngIf="isCurrent(plan)" class="absolute top-3 left-3 badge badge-success badge-sm">Actuel</div>
+      <div class="card-body items-center text-center">
+        <div class="w-12 h-12 rounded-full flex items-center justify-center mb-2" [class]="plan.color">
+          <span class="font-bold text-lg">{{ plan.name.charAt(0) }}</span>
+        </div>
+        <h2 class="card-title text-xl">{{ plan.name }}</h2>
+        <div class="mt-2">
+          <span class="text-4xl font-bold">{{ plan.price }}</span>
+          <small class="text-base-content/40 block">/ mois</small>
+        </div>
+        <ul class="space-y-2 my-4 text-left w-full">
+          <li *ngFor="let feature of plan.features" class="flex items-center gap-2 text-sm">
+            <svg class="w-4 h-4 text-success shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            {{ feature }}
+          </li>
+        </ul>
+        <div class="card-actions mt-auto w-full">
+          <button class="btn w-full" [class.btn-primary]="!isCurrent(plan)" [class.btn-ghost]="isCurrent(plan)" [class.btn-disabled]="loading" (click)="selectPlan(plan)" [disabled]="isCurrent(plan)">
+            <span *ngIf="loading" class="loading loading-spinner"></span>
+            {{ isCurrent(plan) ? 'Plan actuel' : isUpgrade(plan) ? 'Choisir' : 'Passer à ' + plan.name }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

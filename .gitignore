@@ -1,0 +1,39 @@
+# Java
+*.class
+*.jar
+*.war
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+nbproject/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment / secrets
+.env
+.env.*
+application-local.yml
+*.log
+
+# Node
+node_modules/
+dist/
+*.tgz
+
+# Angular (السبب الرئيسي للحجم 1.4 GB)
+.angular/
+frontend/marriage-app/.angular/
+frontend/marriage-app/node_modules/
+frontend/marriage-app/dist/
+
+# Docker
+docker-compose.override.yml

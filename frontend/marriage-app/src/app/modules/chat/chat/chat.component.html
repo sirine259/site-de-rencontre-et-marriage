@@ -1,0 +1,210 @@
+<div class="h-full">
+  <div *ngIf="!hasAccess" class="flex items-center justify-center min-h-[calc(100vh-12rem)] bg-gradient-to-br from-red-50 via-white to-amber-50 m-4 rounded-2xl shadow-sm">
+    <div class="text-center max-w-md p-10">
+      <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-red-100 to-amber-100 flex items-center justify-center shadow-inner">
+        <svg class="h-12 w-12 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+      </div>
+      <h2 class="text-3xl font-bold text-gray-900 mb-3">Accès payant requis</h2>
+      <p class="text-gray-600 mb-8 leading-relaxed">Vous devez souscrire à un abonnement pour accéder à la chatbox.</p>
+      <button class="btn btn-primary btn-lg px-10 rounded-full shadow-lg shadow-red-200 hover:shadow-xl transition-all" (click)="goToSubscription()">Voir les abonnements</button>
+    </div>
+  </div>
+
+  <div *ngIf="hasAccess" class="flex h-[calc(100vh-11rem)] bg-white m-4 rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+    <!-- Sidebar conversations -->
+    <div class="w-80 lg:w-96 border-r border-gray-200 flex flex-col bg-gray-50">
+      <div class="p-4 border-b border-gray-200 bg-white">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold text-lg text-gray-900">Messages</h2>
+          <div class="flex items-center gap-1">
+            <span class="badge badge-sm badge-primary">{{ conversations.length }}</span>
+            <button class="btn btn-ghost btn-xs btn-circle text-gray-400 hover:text-primary" (click)="openNewConversation()" title="Nouvelle conversation">
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div *ngIf="!showUserSearch" class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"/></svg>
+          <input type="text" class="input input-sm input-bordered w-full pl-9 bg-gray-50 border-gray-200 rounded-xl" placeholder="Rechercher..." [(ngModel)]="searchTerm">
+        </div>
+        <div *ngIf="showUserSearch">
+          <div class="relative">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"/></svg>
+            <input type="text" class="input input-sm input-bordered w-full pl-9 bg-gray-50 border-gray-200 rounded-xl" placeholder="Chercher un utilisateur..." [(ngModel)]="userSearchQuery" (input)="onUserSearchInput(userSearchQuery)">
+          </div>
+          <div *ngIf="searchingUsers" class="flex justify-center py-4"><span class="loading loading-spinner loading-xs text-primary"></span></div>
+          <div *ngIf="!searchingUsers && userSearchResults.length > 0" class="mt-2 max-h-48 overflow-y-auto space-y-1">
+            <div *ngFor="let user of userSearchResults" class="flex items-center gap-2 p-2 rounded-lg cursor-pointer hover:bg-primary/5 transition-colors" (click)="startConversation(user)">
+              <div class="avatar placeholder flex-shrink-0"><div class="w-8 h-8 rounded-full bg-gradient-to-br from-red-400 to-amber-400 text-white flex items-center justify-center text-xs font-bold">{{ getInitials(user.fullName) }}</div></div>
+              <div class="flex-1 min-w-0"><p class="text-sm font-medium text-gray-900 truncate">{{ user.fullName }}</p><p class="text-xs text-gray-400 truncate">{{ user.email }}</p></div>
+            </div>
+          </div>
+          <div *ngIf="!searchingUsers && userSearchQuery.trim() && userSearchResults.length === 0" class="text-center text-xs text-gray-400 py-3">Aucun utilisateur trouvé</div>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto">
+        <div *ngIf="loading" class="flex justify-center py-12"><span class="loading loading-spinner loading-md text-primary"></span></div>
+        <div *ngIf="!loading && conversations.length === 0" class="flex flex-col items-center justify-center py-12 px-4"><p class="text-gray-500 text-sm">Aucune conversation</p></div>
+        <div *ngIf="!loading && filteredConversations.length === 0 && searchTerm" class="p-4 text-center text-gray-400 text-sm">Aucun résultat</div>
+        <div *ngFor="let conv of filteredConversations" class="flex items-center gap-3 p-3 mx-2 my-1 rounded-xl cursor-pointer" [ngClass]="selectedConversation?.id === conv.id ? 'bg-white shadow-sm' : ''" (click)="selectConversation(conv)">
+          <div class="avatar placeholder flex-shrink-0"><div class="w-12 h-12 rounded-full bg-gradient-to-br from-red-500 to-amber-500 text-white flex items-center justify-center font-bold text-lg shadow-sm">{{ getInitials(conv.partnerName) }}</div></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between"><p class="font-semibold text-gray-900 truncate text-sm">{{ conv.partnerName }}</p><span class="text-xs text-gray-400 flex-shrink-0 ml-2">{{ formatDate(conv.lastMessageAt || conv.lastMessageTime) }}</span></div>
+            <div class="flex items-center justify-between"><p class="text-xs text-gray-500 truncate mt-0.5">{{ conv.lastMessage || 'Nouvelle conversation' }}</p><span *ngIf="getUnreadCount(conv.id) > 0" class="badge badge-primary badge-xs ml-2 flex-shrink-0">{{ getUnreadCount(conv.id) }}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat area -->
+    <div class="flex-1 flex flex-col bg-white">
+      <div *ngIf="selectedConversation" class="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-white">
+        <div class="flex items-center gap-3">
+          <div class="avatar placeholder flex-shrink-0"><div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-amber-500 text-white flex items-center justify-center font-bold shadow-sm">{{ getInitials(selectedConversation.partnerName) }}</div></div>
+          <div><h3 class="font-bold text-gray-900 text-sm">{{ selectedConversation.partnerName }}</h3><p class="text-xs text-green-600 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block"></span>En ligne</p></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="btn btn-ghost btn-sm btn-circle text-gray-500 hover:text-red-600" (click)="startVideoCall()" title="Appel vidéo"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9.75a2.25 2.25 0 002.25-2.25V7.5a2.25 2.25 0 00-2.25-2.25H4.5A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/></svg></button>
+          <button class="btn btn-ghost btn-sm btn-circle text-gray-500 hover:text-blue-600" (click)="startAudioCall()" title="Appel audio"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+        <div *ngIf="!selectedConversation" class="flex items-center justify-center h-full">
+          <div class="text-center"><h3 class="text-xl font-bold text-gray-700 mb-2">Vos messages</h3><p class="text-gray-400 text-sm">Selectionnez une conversation</p></div>
+        </div>
+
+        <div *ngFor="let msg of messages" [ngClass]="isOwnMessage(msg) ? 'flex justify-end' : 'flex justify-start'">
+          <div class="max-w-[75%] lg:max-w-[60%] group relative">
+            <div [ngClass]="isOwnMessage(msg) ? 'flex items-end gap-2 flex-row-reverse' : 'flex items-end gap-2'">
+              <div *ngIf="!isOwnMessage(msg)" class="avatar placeholder flex-shrink-0 mb-1"><div class="w-6 h-6 rounded-full bg-gradient-to-br from-red-400 to-amber-400 text-white flex items-center justify-center text-xs font-bold">{{ getInitials(msg.senderName || selectedConversation?.partnerName) }}</div></div>
+              <div class="relative">
+                <!-- IMAGE message -->
+                <div *ngIf="isImageMessage(msg)" class="mb-0.5">
+                  <img [src]="msg.mediaUrl" class="max-w-[250px] rounded-2xl cursor-pointer shadow-sm border border-gray-200" (click)="openImagePreview(msg.mediaUrl)" alt="Photo">
+                </div>
+
+                <!-- AUDIO message -->
+                <div *ngIf="isAudioMessage(msg)" class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border shadow-sm min-w-[180px]"
+                     [ngClass]="isOwnMessage(msg) ? 'rounded-br-sm bg-gray-800' : 'rounded-bl-sm bg-white border-gray-200'">
+                  <button class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors"
+                          [ngClass]="isOwnMessage(msg) ? 'bg-white/20 hover:bg-white/30' : 'bg-primary/10 hover:bg-primary/20'"
+                          (click)="toggleAudioPlay(msg)">
+                    <svg *ngIf="playingAudioId !== msg.id" class="w-4 h-4" [style.color]="isOwnMessage(msg) ? 'white' : '#8B0000'" viewBox="0 0 20 20" fill="currentColor"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                    <svg *ngIf="playingAudioId === msg.id" class="w-4 h-4" [style.color]="isOwnMessage(msg) ? 'white' : '#8B0000'" viewBox="0 0 20 20" fill="currentColor"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+                  </button>
+                  <div class="flex-1">
+                    <div class="flex items-center gap-1">
+                      <div *ngFor="let bar of getWaveformBars(msg.id)" class="w-0.5 rounded-full"
+                           [style.height.px]="bar"
+                           [ngClass]="isOwnMessage(msg) ? 'bg-white/40' : 'bg-gray-300'"></div>
+                    </div>
+                  </div>
+                  <audio [id]="'audio-' + msg.id" [src]="msg.mediaUrl" preload="none"></audio>
+                </div>
+
+                <!-- TEXT message -->
+                <div *ngIf="msg.content && !isAudioMessage(msg)"
+                     [ngClass]="isOwnMessage(msg) ? 'px-4 py-2.5 text-sm leading-relaxed shadow-sm rounded-2xl rounded-br-sm' : 'px-4 py-2.5 text-sm leading-relaxed shadow-sm rounded-2xl rounded-bl-sm border'"
+                     [style]="isOwnMessage(msg) ? 'background-color:#8B0000;color:#ffffff !important;' : 'background-color:#ffffff;color:#1f2937 !important;border-color:#e5e7eb;'">
+                  <span [style]="isOwnMessage(msg) ? 'color:#ffffff !important;' : 'color:#1f2937 !important;'">{{ msg.content }}</span>
+                  <div class="text-[10px] mt-1 flex items-center justify-end gap-1" [style]="isOwnMessage(msg) ? 'color:rgba(255,255,255,0.7) !important;' : 'color:#9ca3af !important;'">
+                    {{ formatTime(msg.timestamp || msg.createdAt) }}
+                    <svg *ngIf="isOwnMessage(msg)" class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" style="color:rgba(255,255,255,0.7) !important;"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"/></svg>
+                  </div>
+                </div>
+
+                <!-- Timestamp for image/audio only -->
+                <div *ngIf="!msg.content && (isImageMessage(msg) || isAudioMessage(msg))" class="flex justify-end mt-0.5">
+                  <span class="text-[10px] text-gray-400">{{ formatTime(msg.timestamp || msg.createdAt) }}</span>
+                </div>
+
+                <!-- LIKE button (appears on hover for all messages) -->
+                <button *ngIf="!isImageMessage(msg) || msg.content"
+                        class="absolute -bottom-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                        [ngClass]="isOwnMessage(msg) ? '-left-8' : '-right-8'"
+                        (click)="toggleLike(msg)">
+                  <svg *ngIf="!msg.liked" class="w-5 h-5 text-gray-300 hover:text-red-400 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+                  <svg *ngIf="msg.liked" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="currentColor"
+                       [class.animate-bounce]="msg.likeAnimating"><path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+                </button>
+
+                <!-- Audio timestamp -->
+                <div *ngIf="isAudioMessage(msg)" class="flex items-center justify-between mt-0.5 px-1">
+                  <span class="text-[10px] text-gray-400">{{ formatTime(msg.timestamp || msg.createdAt) }}</span>
+                  <button class="opacity-0 group-hover:opacity-100 transition-opacity" (click)="toggleLike(msg)">
+                    <svg *ngIf="!msg.liked" class="w-4 h-4 text-gray-300 hover:text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+                    <svg *ngIf="msg.liked" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="currentColor"><path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div #messagesEnd></div>
+      </div>
+
+      <!-- Image preview modal -->
+      <div *ngIf="previewImageUrl" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" (click)="closeImagePreview()">
+        <div class="relative max-w-[90vw] max-h-[90vh]" (click)="$event.stopPropagation()">
+          <button class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white shadow-lg flex items-center justify-center text-gray-600" (click)="closeImagePreview()"><svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"/></svg></button>
+          <img [src]="previewImageUrl" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl">
+        </div>
+      </div>
+
+      <!-- Input area -->
+      <div *ngIf="selectedConversation" class="border-t border-gray-200 bg-white px-4 py-3">
+        <div *ngIf="errorMessage" class="mb-2 px-3 py-2 bg-red-50 border border-red-200 rounded-xl text-red-600 text-xs flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd"/></svg>
+          {{ errorMessage }}
+        </div>
+
+        <!-- Image preview -->
+        <div *ngIf="imagePreview" class="mb-3 flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+          <img [src]="imagePreview" class="w-16 h-16 object-cover rounded-lg border">
+          <div class="flex-1 min-w-0"><p class="text-sm font-medium text-gray-700 truncate">{{ selectedImage?.name }}</p></div>
+          <button class="btn btn-ghost btn-sm btn-circle text-gray-400" (click)="cancelImage()"><svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"/></svg></button>
+          <button class="btn btn-primary btn-sm rounded-lg" (click)="sendImage()" [disabled]="uploadingImage"><span *ngIf="uploadingImage" class="loading loading-spinner loading-xs"></span><span *ngIf="!uploadingImage">Envoyer</span></button>
+        </div>
+
+        <!-- Recording UI -->
+        <div *ngIf="isRecording" class="mb-3 flex items-center gap-3 p-3 bg-red-50 rounded-xl border border-red-200">
+          <div class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></div>
+          <span class="text-sm font-medium text-red-600">Enregistrement... {{ formatRecordingTime() }}</span>
+          <div class="flex-1"></div>
+          <button class="btn btn-ghost btn-xs text-gray-400" (click)="cancelRecording()">Annuler</button>
+          <button class="btn btn-sm btn-circle bg-red-500 text-white border-none hover:bg-red-600 w-10 h-10 min-h-0" (click)="stopRecording()">
+            <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path d="M5.25 3A2.25 2.25 0 003 5.25v9.5A2.25 2.25 0 005.25 17h9.5A2.25 2.25 0 0017 14.75v-9.5A2.25 2.25 0 0014.75 3h-9.5z"/></svg>
+          </button>
+        </div>
+
+        <!-- Normal input bar -->
+        <div *ngIf="!isRecording" class="flex items-center gap-2 relative">
+          <input type="file" #fileInput class="hidden" accept="image/*" (change)="onFileSelected($event)">
+          <button class="btn btn-ghost btn-sm btn-circle text-gray-400 hover:text-red-500" (click)="triggerFileInput()" title="Photo">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
+          </button>
+
+          <!-- Microphone button -->
+          <button class="btn btn-ghost btn-sm btn-circle text-gray-400 hover:text-primary" (click)="startRecording()" title="Message vocal">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+          </button>
+
+          <div class="relative">
+            <button class="btn btn-ghost btn-sm btn-circle text-gray-400 hover:text-amber-500" (click)="toggleEmojiPicker()" title="Emojis">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z"/></svg>
+            </button>
+            <div *ngIf="showEmojiPicker" class="absolute bottom-12 left-0 z-50"><app-emoji-picker (emojiSelected)="onEmojiSelected($event)"></app-emoji-picker></div>
+          </div>
+          <div class="relative flex-1">
+            <input type="text" class="input input-bordered w-full rounded-xl bg-gray-50 border-gray-200" [(ngModel)]="newMessage" placeholder="Ecrivez votre message..." (keyup.enter)="sendMessage()">
+          </div>
+          <button class="btn btn-primary rounded-xl px-4 h-10 min-h-0 shadow-sm" (click)="sendMessage()" [disabled]="!newMessage.trim()">
+            <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path d="M3.105 2.289a.75.75 0 00-.826.95l1.414 4.925A1.5 1.5 0 005.135 9.25h6.115a.75.75 0 010 1.5H5.135a1.5 1.5 0 00-1.442 1.086l-1.414 4.926a.75.75 0 00.826.95 28.896 28.896 0 0015.293-7.154.75.75 0 000-1.115A28.897 28.897 0 003.105 2.289z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+<div class="card bg-base-100 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer" (click)="viewProfile()">
+  <figure class="px-4 pt-4">
+    <div class="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold"
+         [style.background]="'#ffffff'"
+         [style.border]="'2px solid #e5e7eb'"
+         [style.color]="'#d1d5db'">
+      {{ (profile.fullName || '?').charAt(0).toUpperCase() }}
+    </div>
+  </figure>
+  <div class="card-body items-center text-center p-4">
+    <h3 class="card-title text-base">{{ profile.fullName }}<span *ngIf="age > 0">, {{ age }}</span></h3>
+    <p class="text-sm text-base-content/60">
+      <span *ngIf="profile.city">{{ profile.city }}{{ profile.country ? ', ' : '' }}</span>
+      <span *ngIf="profile.country">{{ profile.country }}</span>
+    </p>
+    <p class="text-xs text-base-content/40">{{ formatStatus(profile.maritalStatus) }}</p>
+    <p *ngIf="profile.occupation" class="text-xs text-base-content/60">{{ profile.occupation }}</p>
+    <p *ngIf="profile.bio" class="text-xs text-base-content/50 line-clamp-2">{{ profile.bio }}</p>
+    <div *ngIf="showActions" class="card-actions mt-2 flex-wrap justify-center gap-1">
+      <button class="btn btn-sm btn-primary rounded-lg" [disabled]="profile._subscribed" (click)="onSubscribe($event)">
+        {{ profile._subscribed ? 'Abonné' : 'S\'abonner' }}
+      </button>
+      <button class="btn btn-sm btn-secondary rounded-lg" (click)="onMessage($event)">
+        Envoyer un message
+      </button>
+      <button class="btn btn-sm btn-ghost" (click)="viewProfile(); $event.stopPropagation()">Voir profil</button>
+    </div>
+  </div>
+</div>

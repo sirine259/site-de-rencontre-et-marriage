@@ -1,0 +1,109 @@
+<div class="p-4 lg:p-8 max-w-4xl mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold">{{ isOwnProfile ? 'Mon Profil' : profile?.fullName || 'Profil' }}</h1>
+      <p class="text-base-content/60">{{ isOwnProfile ? 'Gérez vos informations personnelles' : 'Profil utilisateur' }}</p>
+    </div>
+    <button *ngIf="isOwnProfile" class="btn btn-outline btn-sm rounded-lg" (click)="toggleEdit()">
+      {{ isEditing ? 'Annuler' : 'Modifier' }}
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="flex justify-center py-12">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+  </div>
+
+  <div *ngIf="!isEditing && profile" class="bg-base-100 border border-base-200 rounded-xl overflow-hidden">
+    <div class="p-6 lg:p-8">
+      <div class="flex flex-col md:flex-row gap-8 items-start">
+        <div class="text-center md:w-1/3 shrink-0">
+          <div class="w-32 h-32 rounded-full mx-auto flex items-center justify-center text-4xl font-bold"
+               [style.background]="profile.photos?.length ? '' : '#ffffff'"
+               [style.border]="profile.photos?.length ? '' : '2px solid #e5e7eb'"
+               [style.color]="profile.photos?.length ? '' : '#d1d5db'">
+            <img *ngIf="profile.photos?.length" [src]="profile.photos[0]"
+                 class="w-32 h-32 rounded-full object-cover"
+                 (error)="profile.photos = []">
+            <span *ngIf="!profile.photos?.length">{{ userInitial }}</span>
+          </div>
+          <h2 class="text-xl font-bold mt-4">{{ profile.fullName }}</h2>
+          <span class="badge badge-sm badge-soft mt-1">{{ formatStatus(profile.maritalStatus) }}</span>
+        </div>
+        <div class="flex-1 w-full">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+            <div>
+              <p class="text-xs text-base-content/40 uppercase tracking-wide">Genre</p>
+              <p class="font-medium">{{ profile.gender }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-base-content/40 uppercase tracking-wide">Date naissance</p>
+              <p class="font-medium">{{ profile.dateOfBirth | date }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-base-content/40 uppercase tracking-wide">Pays</p>
+              <p class="font-medium">{{ profile.country }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-base-content/40 uppercase tracking-wide">Ville</p>
+              <p class="font-medium">{{ profile.city }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-base-content/40 uppercase tracking-wide">Religion</p>
+              <p class="font-medium">{{ profile.religion }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-base-content/40 uppercase tracking-wide">Éducation</p>
+              <p class="font-medium">{{ profile.education }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-base-content/40 uppercase tracking-wide">Profession</p>
+              <p class="font-medium">{{ profile.occupation }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-base-content/40 uppercase tracking-wide">Langue</p>
+              <p class="font-medium">{{ profile.language }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-6 border-t border-base-200 pt-6 space-y-4">
+        <div>
+          <p class="text-xs text-base-content/40 uppercase tracking-wide mb-1">Bio</p>
+          <p class="text-sm">{{ profile.bio || 'Aucune bio renseignée' }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-base-content/40 uppercase tracking-wide mb-1">Centres d'intérêt</p>
+          <p class="text-sm">{{ profile.interests || 'Non renseigné' }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-base-content/40 uppercase tracking-wide mb-1">Loisirs</p>
+          <p class="text-sm">{{ profile.hobbies || 'Non renseigné' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isEditing && isOwnProfile" class="bg-base-100 border border-base-200 rounded-xl p-6 lg:p-8">
+    <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="form-control"><label class="label"><span class="label-text">Nom complet</span></label><input class="input input-bordered" formControlName="fullName"></div>
+        <div class="form-control"><label class="label"><span class="label-text">Date de naissance</span></label><input type="date" class="input input-bordered" formControlName="dateOfBirth"></div>
+        <div class="form-control"><label class="label"><span class="label-text">Genre</span></label><select class="select select-bordered" formControlName="gender"><option *ngFor="let g of genders" [value]="g.value">{{ g.label }}</option></select></div>
+        <div class="form-control"><label class="label"><span class="label-text">Statut matrimonial</span></label><select class="select select-bordered" formControlName="maritalStatus"><option *ngFor="let s of maritalStatuses" [value]="s.value">{{ s.label }}</option></select></div>
+        <div class="form-control"><label class="label"><span class="label-text">Pays</span></label><input class="input input-bordered" formControlName="country"></div>
+        <div class="form-control"><label class="label"><span class="label-text">Ville</span></label><input class="input input-bordered" formControlName="city"></div>
+        <div class="form-control"><label class="label"><span class="label-text">Religion</span></label><input class="input input-bordered" formControlName="religion"></div>
+        <div class="form-control"><label class="label"><span class="label-text">Éducation</span></label><input class="input input-bordered" formControlName="education"></div>
+        <div class="form-control"><label class="label"><span class="label-text">Profession</span></label><input class="input input-bordered" formControlName="occupation"></div>
+        <div class="form-control"><label class="label"><span class="label-text">Langue</span></label><input class="input input-bordered" formControlName="language"></div>
+      </div>
+      <div class="form-control mt-4"><label class="label"><span class="label-text">Bio</span></label><textarea class="textarea textarea-bordered" formControlName="bio" rows="3"></textarea></div>
+      <div class="form-control mt-2"><label class="label"><span class="label-text">Centres d'intérêt</span></label><textarea class="textarea textarea-bordered" formControlName="interests" rows="2"></textarea></div>
+      <div class="form-control mt-2"><label class="label"><span class="label-text">Loisirs</span></label><textarea class="textarea textarea-bordered" formControlName="hobbies" rows="2"></textarea></div>
+      <button type="submit" class="btn btn-primary mt-6 rounded-lg" [disabled]="saving">
+        <span *ngIf="saving" class="loading loading-spinner"></span>
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </form>
+  </div>
+</div>
